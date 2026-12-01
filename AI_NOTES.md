@@ -52,19 +52,34 @@ Sans accès à la spécification métier, l'IA utilise le code source existant c
 
 | Règle | Cas | Type (nominal, limite, erreur) |
 |---|---|---|
-| | | |
+| R1 | Réserver un document déjà emprunté | Nominal |
+| R1 | Réserver un document disponible en rayon (`ReservationRefuseeException`) | Erreur |
+| R2 | Réserver deux fois le même document alors qu'une réservation est en cours | Erreur |
+| R2 | Réserver à nouveau un document après expiration de sa réservation précédente | Limite |
+| R3 | Plafond de 3 réservations en cours pour un adulte ou un étudiant | Limite / Erreur |
+| R3 | Plafond de 1 réservation en cours pour un enfant | Limite / Erreur |
+| R3 | Une réservation `EXPIREE` ne compte plus dans le quota actif | Limite |
+| R4 | Une réservation acceptée est `EN_ATTENTE` avec `dateLimiteRetrait == null` | Nominal |
+| R5 | Au retour du document, seule la plus ancienne réservation en attente passe `DISPONIBLE` | Nominal |
+| R6 | `dateLimiteRetrait = retour + 3 jours` sur un jour ouvré | Nominal |
+| R6 | `dateLimiteRetrait` tombant un dimanche ou un lundi est reportée au mardi | Limite |
+| R7 | Retour d'un document sans réservation en attente retourne `Optional.empty()` | Nominal |
+| R8 | Réservation encore valable le jour de sa `dateLimiteRetrait` incluse, expirée le lendemain | Limite / Nominal |
+| R9 | À l'expiration, la réservation suivante passe `DISPONIBLE` (`dateExpiration + 3 jours` + report mardi) | Nominal / Limite |
+| R1–R9 | Scénario complet de la spécification (*Les Misérables* : Dupont, Petit, Leroy) | Nominal |
 
 **Comparaison avec les tests générés par l'IA**
-- Trouvés par l'IA, pas par moi :
-- Trouvés par moi, pas par l'IA :
-- Règles supposées par l'IA, absentes de la spécification :
+- Trouvés par l'IA, pas par moi : test distinct de la mise à disposition d'une deuxième réservation uniquement à l'expiration de la première (`R9` isolé en plus du scénario complet) et vérification explicite de l'absence de passage au 2e réservataire si aucune réservation suivante n'existe après expiration.
+- Trouvés par moi, pas par l'IA : réutilisation du quota et possibilité de re-réserver le même document après le passage au statut `EXPIREE` (`R2` et `R3` aux limites).
+- Règles supposées par l'IA, absentes de la spécification : l'IA a inventé une interdiction empêchant l'emprunteur actuel d'un document de le réserver lui-même, ainsi qu'un refus automatique si le document est en statut `DISPONIBLE` (hors périmètre v1). Ces règles non spécifiées ont été retirées.
 
 **Décisions validées par Nadia**
 
 | Question posée | Réponse de Nadia |
 |---|---|
-| | |
-
+| Une réservation `EXPIREE` compte-t-elle encore comme « en cours » pour le doublon (R2) et le quota (R3) ? | Non : seules les réservations `EN_ATTENTE` et `DISPONIBLE` sont en cours ; une fois expirée, elle libère le quota et permet de re-réserver. |
+| L'emprunteur actuel d'un document peut-il le réserver pour lui-même ? | Aucune restriction dans la v1 : R1 vérifie uniquement que le document est actuellement emprunté. |
+| En cas de deux réservations créées le même jour (`LocalDate`), comment départager la plus ancienne (R4/R5) ? | Par ordre chronologique d'enregistrement dans le dépôt (tri stable sur `dateReservation`). |
 ## MED-204 - Quality gate de mutation
 
 - Score mesuré :
