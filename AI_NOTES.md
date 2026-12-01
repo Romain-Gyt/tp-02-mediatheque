@@ -80,11 +80,12 @@ Sans accès à la spécification métier, l'IA utilise le code source existant c
 | Une réservation `EXPIREE` compte-t-elle encore comme « en cours » pour le doublon (R2) et le quota (R3) ? | Non : seules les réservations `EN_ATTENTE` et `DISPONIBLE` sont en cours ; une fois expirée, elle libère le quota et permet de re-réserver. |
 | L'emprunteur actuel d'un document peut-il le réserver pour lui-même ? | Aucune restriction dans la v1 : R1 vérifie uniquement que le document est actuellement emprunté. |
 | En cas de deux réservations créées le même jour (`LocalDate`), comment départager la plus ancienne (R4/R5) ? | Par ordre chronologique d'enregistrement dans le dépôt (tri stable sur `dateReservation`). |
+
 ## MED-204 - Quality gate de mutation
 
-- Score mesuré :
-- Seuil choisi, et pourquoi :
-- Score de la Pull Request de preuve :
+- Score mesuré : **97 %** (`73/75` mutants tués, `0` non couvert)
+- Seuil choisi, et pourquoi : **85 %** (`<mutationThreshold>85</mutationThreshold>` dans `pom.xml`). Ni 0 % (qui n'empêcherait aucune régression), ni 100 % (impossible à tenir à cause des mutants équivalents comme `<=` → `<` dans `CalculateurPenalites`, et trop rigide lors de l'ajout de nouvelles fonctionnalités). 85 % laisse une marge saine de 12 points sous le score actuel tout en bloquant immédiatement toute PR qui supprime des assertions métier clés.
+- Score de la Pull Request de preuve : *(à compléter avec le % affiché dans les logs du job `mutation` en échec après suppression des `assertEquals` de `ServiceReservationTest`)*
 
 ## MED-205 (bonus) - Revue par Copilot
 
