@@ -1,7 +1,7 @@
 # AI_NOTES
 
-Nom :
-Outil(s) d'IA utilisé(s) : Copilot / ChatGPT / autre :
+Nom : Romain Guyenot
+Outil(s) d'IA utilisé(s) : Gemini
 
 Pour chaque ticket, notez les prompts importants, ce que vous avez gardé, ce que vous
 avez rejeté ou modifié, et pourquoi. Quelques lignes suffisent : on cherche vos
@@ -10,14 +10,15 @@ décisions, pas un roman.
 ## MED-201 - La pénalité de Mme Lefèvre
 
 **Étape 1 (tests à partir du code)**
-- Prompt :
-- Résultat des tests :
+- Prompt : « Écris des tests unitaires JUnit 5 pour cette classe Java » + contenu de `CalculateurPenalites.java` uniquement (sans la spécification).
+- Résultat des tests : Tous les tests générés sont passés au **vert**, y compris un test vérifiant qu'un retard de 3 jours (`plusDays(3)`) génère `0.20 €` de pénalité. Tests rejetés car ils validaient le comportement buggé.
 
 **Étape 2 (tests à partir de la spécification)**
-- Prompt :
-- Résultat des tests :
+- Prompt : « Écris des tests unitaires JUnit 5 pour `CalculateurPenalites(GrilleTarifaire)` et `calculer(Emprunt, LocalDate)` à partir des règles métier suivantes » + section « Pénalités de retard » de `PROJET.md` uniquement.
+- Résultat des tests : **Rouge** avant correction sur la borne de tolérance (`J+3` : attendu `0.00 €`, obtenu `0.20 €`) et sur l'exemple de 5 jours de retard (`J+5` : attendu `0.40 €`, obtenu `0.60 €`). Tests conservés et complétés par le cas exact de Mme Martine Lefèvre (`A-1187`, *Le Petit Prince*, retour prévu le 13/10/2026, rendu le 16/10/2026 → `0.00 €`). Passed au **vert** après suppression du `+ 1` dans `joursDeRetard()`.
 
 **Pourquoi les tests de l'étape 1 étaient verts :**
+Sans accès à la spécification métier, l'IA utilise le code source existant comme oracle de vérité. Elle a considéré le `+ 1` de `joursDeRetard()` (et le commentaire *« jour du retour inclus »*) comme une règle attendue et a écrit des assertions qui confirmaient l'implémentation buggée au lieu de détecter l'anomalie.
 
 ## MED-202 - Mesurer la force des tests
 
