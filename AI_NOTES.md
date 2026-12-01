@@ -84,8 +84,8 @@ Sans accès à la spécification métier, l'IA utilise le code source existant c
 ## MED-204 - Quality gate de mutation
 
 - Score mesuré : **97 %** (`73/75` mutants tués, `0` non couvert)
-- Seuil choisi, et pourquoi : **85 %** (`<mutationThreshold>85</mutationThreshold>` dans `pom.xml`). Ni 0 % (qui n'empêcherait aucune régression), ni 100 % (impossible à tenir à cause des mutants équivalents comme `<=` → `<` dans `CalculateurPenalites`, et trop rigide lors de l'ajout de nouvelles fonctionnalités). 85 % laisse une marge saine de 12 points sous le score actuel tout en bloquant immédiatement toute PR qui supprime des assertions métier clés.
-- Score de la Pull Request de preuve : *(à compléter avec le % affiché dans les logs du job `mutation` en échec après suppression des `assertEquals` de `ServiceReservationTest`)*
+- Seuil choisi, et pourquoi : **95 %** (`<mutationThreshold>95</mutationThreshold>` dans `pom.xml`). Ni 0 % (qui n'empêcherait aucune régression), ni 100 % (impossible à tenir à cause des mutants équivalents comme `<=` → `<` dans `CalculateurPenalites`). À 95 %, on conserve une marge de sécurité face aux mutants équivalents tout en bloquant immédiatement toute PR qui affaiblit les assertions métier.
+- Score de la Pull Request de preuve : **92 %** (`69/75` mutants tués, couverture de lignes inchangée à `97 %` ; job `tests-unitaires` vert, job `mutation` en échec sous le seuil de 95 % avec rapport HTML PIT publié en artefact).
 
 ## MED-205 (bonus) - Revue par Copilot
 
