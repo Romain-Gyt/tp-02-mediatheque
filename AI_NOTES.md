@@ -24,8 +24,19 @@ Sans accès à la spécification métier, l'IA utilise le code source existant c
 
 | | Avant | Après |
 |---|---|---|
-| Couverture de lignes | | |
-| Score de mutation | | |
+| Couverture de lignes | 74 % (90/122) — `emprunt` : 93 %, `penalite` : 93 % | 74 % (90/122) — `emprunt` : 93 %, `penalite` : 93 % |
+| Score de mutation | 71 % (35/49) — `emprunt` : 93 % (14/15), `penalite` : 95 % (18/19) | 73 % (36/49) — `emprunt` : 100 % (15/15), `penalite` : 95 % (18/19) |
+
+**Mutants survivants**
+
+| Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
+|---|---|---|
+| `EmpruntRepositoryEnMemoire.java`, ligne 29 | `replaced boolean return with true for lambda$nombreEmpruntsEnCours$0` (`emprunt.adherent().numero().equals(numeroAdherent)`) | **Tué** par `EmpruntRepositoryEnMemoireTest#nombreEmpruntsEnCours_ne_compte_que_les_emprunts_de_l_adherent_demande` en enregistrant des emprunts pour deux adhérents distincts (`A-0042` et `A-0051`) et en vérifiant que seul celui de l'adhérent ciblé est compté. |
+| `CalculateurPenalites.java`, ligne 28 | `changed conditional boundary` (`<=` remplacé par `<` dans `if (joursFacturables <= 0)`) | **Impossible à tuer (mutant équivalent)** : lorsque `joursFacturables == 0` (cas limite à 3 jours de retard), la branche mutée calcule `tarif * 0`, ce qui retourne `0.00 €`, exactement comme le `return AUCUNE_PENALITE` de la branche originale. |
+
+**Test proposé par l'IA, modifié ou rejeté :**
+- **Rejeté :** un test proposé par l'IA pour tuer le mutant de `CalculateurPenalites` ligne 28 en testant un retour à `RETOUR_PREVU.plusDays(3)`. Ce test était redondant avec `cas_mme_lefevre_3_jours_de_retard_dans_la_tolerance_aucune_penalite` (qui teste déjà exactement 3 jours de retard) et incapable de tuer un mutant équivalent.
+- **Modifié / complété :** pour `EmpruntRepositoryEnMemoire`, un premier test ne vérifiant que `estEmprunte` sur un dépôt vide puis avec un seul emprunt n'avait pas tué le mutant de la ligne 29 ; il a fallu ajouter un test avec plusieurs adhérents distincts dans le dépôt pour discriminer le prédicat `filter(...)`.
 
 **Mutants survivants**
 
