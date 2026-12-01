@@ -93,7 +93,7 @@
                         <param>*IT</param>
                     </excludedTestClasses>
                     <timestampedReports>false</timestampedReports>
-                    <mutationThreshold>85</mutationThreshold>
+                    <mutationThreshold>95</mutationThreshold>
                 </configuration>
             </plugin>
         </plugins>
